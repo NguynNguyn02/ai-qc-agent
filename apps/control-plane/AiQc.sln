@@ -1,0 +1,63 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "1. Presentation", "1. Presentation", "{AE07E69A-6544-433F-9749-C3D8290FF81C}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AiQc.Api", "src\AiQc.Api\AiQc.Api.csproj", "{6273D79E-D180-45FE-9C50-A9CDB20C6DBA}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2. Application", "2. Application", "{27E62BC2-E1FB-459C-9C9F-498B91C0E5E2}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AiQc.Application", "src\AiQc.Application\AiQc.Application.csproj", "{59C3DE85-8D6F-48CC-83E3-B4B3F289C510}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "3. Domain", "3. Domain", "{E8EF3999-EA50-4032-AB2F-C0EC66FF9AA6}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AiQc.Domain", "src\AiQc.Domain\AiQc.Domain.csproj", "{EB53EF4B-7D37-4585-A3F4-1DBF10E2D149}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "4. Infrastructure", "4. Infrastructure", "{FBA8BF52-788D-4D1C-951B-06A5090B1F14}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AiQc.Infrastructure", "src\AiQc.Infrastructure\AiQc.Infrastructure.csproj", "{A96FB028-9FAB-44D8-AFFD-70D8AFF6D103}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "5. Core", "5. Core", "{878218C7-C1AA-495A-B6E6-2EEA9A29228F}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AiQc.Core", "src\AiQc.Core\AiQc.Core.csproj", "{6CEF641E-EC7D-47CE-AD91-98C79BD6E58E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6273D79E-D180-45FE-9C50-A9CDB20C6DBA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6273D79E-D180-45FE-9C50-A9CDB20C6DBA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6273D79E-D180-45FE-9C50-A9CDB20C6DBA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6273D79E-D180-45FE-9C50-A9CDB20C6DBA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{59C3DE85-8D6F-48CC-83E3-B4B3F289C510}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{59C3DE85-8D6F-48CC-83E3-B4B3F289C510}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{59C3DE85-8D6F-48CC-83E3-B4B3F289C510}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{59C3DE85-8D6F-48CC-83E3-B4B3F289C510}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EB53EF4B-7D37-4585-A3F4-1DBF10E2D149}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EB53EF4B-7D37-4585-A3F4-1DBF10E2D149}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EB53EF4B-7D37-4585-A3F4-1DBF10E2D149}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EB53EF4B-7D37-4585-A3F4-1DBF10E2D149}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A96FB028-9FAB-44D8-AFFD-70D8AFF6D103}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A96FB028-9FAB-44D8-AFFD-70D8AFF6D103}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A96FB028-9FAB-44D8-AFFD-70D8AFF6D103}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A96FB028-9FAB-44D8-AFFD-70D8AFF6D103}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6CEF641E-EC7D-47CE-AD91-98C79BD6E58E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6CEF641E-EC7D-47CE-AD91-98C79BD6E58E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6CEF641E-EC7D-47CE-AD91-98C79BD6E58E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6CEF641E-EC7D-47CE-AD91-98C79BD6E58E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{6273D79E-D180-45FE-9C50-A9CDB20C6DBA} = {AE07E69A-6544-433F-9749-C3D8290FF81C}
+		{59C3DE85-8D6F-48CC-83E3-B4B3F289C510} = {27E62BC2-E1FB-459C-9C9F-498B91C0E5E2}
+		{EB53EF4B-7D37-4585-A3F4-1DBF10E2D149} = {E8EF3999-EA50-4032-AB2F-C0EC66FF9AA6}
+		{A96FB028-9FAB-44D8-AFFD-70D8AFF6D103} = {FBA8BF52-788D-4D1C-951B-06A5090B1F14}
+		{6CEF641E-EC7D-47CE-AD91-98C79BD6E58E} = {878218C7-C1AA-495A-B6E6-2EEA9A29228F}
+	EndGlobalSection
+EndGlobal

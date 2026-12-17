@@ -1,0 +1,17 @@
+# Fixture đã duyệt. Expected được pin ĐỘC LẬP với ứng dụng (không lấy từ actual).
+# 2 x SKU-A @100.000đ + 3 x SKU-B @50.000đ, không thuế/phí/giảm giá => 350.000đ
+fixture_id: product_test
+version: 1
+status: Approved
+approved_by: { business: "BA (demo)", qc: "QC (demo)" }
+inputs:
+  customer: customer_test
+  lines:
+    - { sku: SKU-A, qty: 2 }
+    - { sku: SKU-B, qty: 3 }
+expected:
+  # Tiền dùng đơn vị nhỏ nhất (đồng), số nguyên, không dùng float.
+  expected_lines_by_sku:
+    - { sku: SKU-A, qty: 2, unit_minor: 100000, line_minor: 200000 }
+    - { sku: SKU-B, qty: 3, unit_minor: 50000, line_minor: 150000 }
+  expected_total_minor_units: 350000

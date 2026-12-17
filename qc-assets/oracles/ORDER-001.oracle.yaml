@@ -1,0 +1,69 @@
+# Oracle Registry (Mục 7.1). Expression AST, không eval code.
+# Thứ tự gộp verdict: FAIL > BLOCKED > INCONCLUSIVE > PASS.
+schema_version: 1
+oracle_id: ORDER-001.oracle
+version: 1
+requirement_spec: ORDER-001@1.2
+status: Approved          # Draft | Provisional | Approved | Rejected | Superseded
+business_confirmed_by: "BA (demo)"
+qc_approved_by: "QC (demo)"
+fixture_ref: product_test@1
+
+# Binding có kiểu: lấy actual từ UI (data-testid). Thiếu binding => không PASS.
+bindings:
+  order.code:                   { source: ui, testid: order-code, read: text, type: string }
+  order.total_minor_units:      { source: ui, testid: order-total, read: attr, attr: data-minor-units, type: money_minor }
+  order.line_totals_minor_units:
+    source: ui
+    testid: order-line
+    list: true
+    read: attr
+    attr: data-line-minor
+    type: money_minor
+  order.lines_by_sku:
+    source: ui
+    testid: order-line
+    list: true
+    sort_by: sku
+    fields:
+      sku:        { read: attr, attr: data-sku, type: string }
+      qty:        { read: attr, attr: data-qty, type: int }
+      unit_minor: { read: attr, attr: data-unit-minor, type: money_minor }
+      line_minor: { read: attr, attr: data-line-minor, type: money_minor }
+  form.customer_error:          { source: ui, testid: customer-error, read: text, type: string }
+
+assertions:
+  - id: AC-01.order_code
+    requirement: AC-01
+    required: true
+    expression: { op: exists, args: [{ ref: order.code }] }
+  - id: AC-01.total_consistent
+    requirement: AC-01
+    required: true
+    note: "Nhất quán nội bộ. KHÔNG thay thế expected độc lập."
+    expression:
+      op: equals
+      args: [{ ref: order.total_minor_units }, { op: sum, args: [{ ref: order.line_totals_minor_units }] }]
+  - id: AC-01.lines_match_fixture
+    requirement: AC-01
+    required: true
+    expression:
+      op: equals
+      args: [{ ref: order.lines_by_sku }, { ref: fixture.expected_lines_by_sku }]
+  - id: AC-01.total_matches_fixture
+    requirement: AC-01
+    required: true
+    critical: true
+    expression:
+      op: equals
+      args: [{ ref: order.total_minor_units }, { ref: fixture.expected_total_minor_units }]
+  - id: AC-01.persistence
+    requirement: AC-01
+    required: true
+    expression:
+      op: equals
+      args: [{ ref: after_reload.order.total_minor_units }, { ref: order.total_minor_units }]
+  - id: AC-02.customer_required
+    requirement: AC-02
+    required: true
+    expression: { op: exists, args: [{ ref: form.customer_error }] }

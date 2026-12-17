@@ -1,0 +1,35 @@
+# JourneyVersion đã được QC duyệt: chạy lại xác định (deterministic replay).
+# Mỗi bước là action thuộc Action DSL giới hạn (schemas/action.schema.json).
+# Policy Executor kiểm tra từng bước trước khi Playwright thực thi.
+journey_id: ORDER-001
+version: 1
+status: Approved          # Proposed | Approved | Rejected | Superseded
+reviewed_by: "QC (demo)"
+spec_ref: ORDER-001@1.2
+oracle_ref: ORDER-001.oracle@1
+fixture_ref: product_test@1
+step_budget: 40
+cases:
+  - case_id: AC-01
+    steps:
+      - { action: navigate, path: /orders/new }
+      - { action: wait_for, target: { testid: order-form }, state: visible }
+      - { action: select, target: { testid: customer-select }, value: customer_test }
+      - { action: fill, target: { testid: qty-SKU-A }, value: "2" }
+      - { action: fill, target: { testid: qty-SKU-B }, value: "3" }
+      - { action: click, target: { testid: submit-order }, risk: write }
+      - { action: wait_for, target: { testid: order-detail }, state: visible }
+      - { action: screenshot, name: order-detail }
+      - { action: observe, capture: [order.code, order.total_minor_units, order.line_totals_minor_units, order.lines_by_sku] }
+      - { action: reload }
+      - { action: wait_for, target: { testid: order-detail }, state: visible }
+      - { action: observe, capture: [order.code, order.total_minor_units], as_prefix: after_reload }
+  - case_id: AC-02
+    steps:
+      - { action: navigate, path: /orders/new }
+      - { action: wait_for, target: { testid: order-form }, state: visible }
+      - { action: fill, target: { testid: qty-SKU-A }, value: "1" }
+      - { action: click, target: { testid: submit-order }, risk: write }
+      - { action: wait_for, target: { testid: customer-error }, state: visible }
+      - { action: screenshot, name: missing-customer }
+      - { action: observe, capture: [form.customer_error] }

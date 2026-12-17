@@ -1,0 +1,8 @@
+{
+  "name": "mock-shop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cửa hàng giả lập cục bộ để AI QC chạy thử. Không phải ứng dụng thật.",
+  "type": "module",
+  "scripts": { "start": "node server.mjs" }
+}

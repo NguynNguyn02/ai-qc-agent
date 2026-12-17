@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ai-qc.local/schemas/action.schema.json",
+  "title": "Action DSL v1 (giới hạn)",
+  "description": "Mọi action (từ journey đã duyệt hoặc do AI đề xuất) phải hợp schema này trước khi Policy Executor xem xét. Không có shell, JS tùy ý, SQL hay URL tuyệt đối.",
+  "type": "object",
+  "definitions": {
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "testid": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,80}$" },
+        "role": { "type": "string", "enum": ["button", "link", "textbox", "combobox", "checkbox", "heading", "row", "cell"] },
+        "name": { "type": "string", "maxLength": 120 }
+      },
+      "oneOf": [{ "required": ["testid"] }, { "required": ["role", "name"] }]
+    },
+    "risk": { "type": "string", "enum": ["read", "write"] }
+  },
+  "oneOf": [
+    { "properties": { "action": { "const": "navigate" }, "path": { "type": "string", "pattern": "^/[^\\s]{0,200}$" } }, "required": ["action", "path"], "additionalProperties": false },
+    { "properties": { "action": { "const": "click" }, "target": { "$ref": "#/definitions/target" }, "risk": { "$ref": "#/definitions/risk" } }, "required": ["action", "target"], "additionalProperties": false },
+    { "properties": { "action": { "const": "fill" }, "target": { "$ref": "#/definitions/target" }, "value": { "type": "string", "maxLength": 500 } }, "required": ["action", "target", "value"], "additionalProperties": false },
+    { "properties": { "action": { "const": "select" }, "target": { "$ref": "#/definitions/target" }, "value": { "type": "string", "maxLength": 200 } }, "required": ["action", "target", "value"], "additionalProperties": false },
+    { "properties": { "action": { "const": "press" }, "target": { "$ref": "#/definitions/target" }, "key": { "type": "string", "enum": ["Enter", "Tab", "Escape"] } }, "required": ["action", "target", "key"], "additionalProperties": false },
+    { "properties": { "action": { "const": "wait_for" }, "target": { "$ref": "#/definitions/target" }, "state": { "type": "string", "enum": ["visible", "hidden"] }, "timeout_ms": { "type": "integer", "minimum": 100, "maximum": 30000 } }, "required": ["action", "target", "state"], "additionalProperties": false },
+    { "properties": { "action": { "const": "observe" }, "capture": { "type": "array", "items": { "type": "string", "pattern": "^[a-z_][a-z0-9_.]{0,80}$" }, "maxItems": 30 }, "as_prefix": { "type": "string", "pattern": "^[a-z_]{1,30}$" } }, "required": ["action", "capture"], "additionalProperties": false },
+    { "properties": { "action": { "const": "screenshot" }, "name": { "type": "string", "pattern": "^[a-z0-9-]{1,60}$" } }, "required": ["action", "name"], "additionalProperties": false },
+    { "properties": { "action": { "const": "reload" } }, "required": ["action"], "additionalProperties": false }
+  ]
+}

@@ -1,0 +1,145 @@
+# AI QC Agent v0.1 — chạy toàn bộ cục bộ, chỉ với mock shop (không domain thật).
+#
+# Hai mạng tách biệt (Mục 12, 19.5):
+#   control: SQL Server, RabbitMQ, MinIO, Control Plane, Portal, Worker
+#   target : Worker + ứng dụng được kiểm thử (mock shop)
+# Control Plane KHÔNG nằm trong mạng target, nên không tự truy cập ứng dụng được test.
+
+name: ai-qc-agent
+
+x-common-env: &common-env
+  TZ: Asia/Bangkok
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      MSSQL_PID: Developer
+    ports: ["1433:1433"]
+    volumes: [sqldata:/var/opt/mssql]
+    networks: [control]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    entrypoint: ["/bin/bash", "/db/init-db.sh"]
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      DB_HOST: sqlserver
+    volumes: [./apps/control-plane/database:/db:ro]
+    depends_on:
+      sqlserver: { condition: service_healthy }
+    networks: [control]
+    restart: "no"
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports: ["5672:5672", "15672:15672"]
+    networks: [control]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Kho evidence S3-compatible. Image minio/minio trên Docker Hub đã ngừng phát hành,
+  # nên dùng bản đóng gói bitnamilegacy/minio (có thể thay bằng S3/MinIO nội bộ của công ty).
+  minio:
+    image: bitnamilegacy/minio:latest
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [miniodata:/bitnami/minio/data]
+    networks: [control]
+
+  # Ứng dụng giả lập để kiểm thử. Bản "buggy" lưu đơn giá SKU-A = 125.000đ => tổng 400.000đ.
+  mock-shop:
+    build: ./apps/mock-shop
+    environment: { <<: *common-env, BUG_MODE: none }
+    ports: ["3000:3000"]
+    networks: [target]
+
+  mock-shop-buggy:
+    build: ./apps/mock-shop
+    environment: { <<: *common-env, BUG_MODE: price_a_125k }
+    ports: ["3001:3000"]
+    networks: [target]
+
+  control-plane:
+    build:
+      context: ./apps/control-plane
+      dockerfile: src/AiQc.Api/Dockerfile
+    environment:
+      <<: *common-env
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=AiQc;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      ConnectionStrings__EventStoreConnection: "Server=sqlserver,1433;Database=AiQc_Events;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      Jwt__Key: ${JWT_KEY}
+      DevAuth__Enabled: "true"
+      RabbitConfig__RabbitEnabled: "true"
+      RabbitConfig__RabbitHostName: rabbitmq
+      RabbitConfig__RabbitUsername: ${RABBITMQ_USER}
+      RabbitConfig__RabbitPassword: ${RABBITMQ_PASSWORD}
+      Qc__AssetsDir: /qc-assets
+      Qc__WorkerToken: ${WORKER_TOKEN}
+      Minio__Endpoint: minio:9000
+      Minio__AccessKey: ${MINIO_ROOT_USER}
+      Minio__SecretKey: ${MINIO_ROOT_PASSWORD}
+      Ai__PrimaryProvider: fake
+      Ai__ClaudeCli__Enabled: "false"
+    volumes: [./qc-assets:/qc-assets:ro]
+    ports: ["5080:80"]
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+      rabbitmq: { condition: service_healthy }
+      minio: { condition: service_started }
+    networks: [control]
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    environment:
+      <<: *common-env
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+      CONTROL_PLANE_URL: http://control-plane:80
+      WORKER_TOKEN: ${WORKER_TOKEN}
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: "9000"
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+    volumes: [./qc-assets:/qc-assets:ro]
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+      control-plane: { condition: service_started }
+    networks: [control, target]
+    # Giới hạn tài nguyên cho browser worker (Mục 12).
+    mem_limit: 2g
+    cpus: 1.5
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  portal:
+    build: ./apps/portal
+    ports: ["${PORTAL_PORT:-8080}:80"]
+    depends_on: [control-plane]
+    networks: [control]
+
+networks:
+  control: {}
+  target: {}
+
+volumes:
+  sqldata: {}
+  miniodata: {}

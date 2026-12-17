@@ -1,0 +1,24 @@
+# qc-spec theo Mục 7 của đề xuất v6.5. Ví dụ minh họa, KHÔNG phải nghiệp vụ thực tế.
+# BA viết AC, QC duyệt. AI không được sửa file này.
+schema_version: 1
+feature_id: ORDER-001
+spec_version: '1.2'
+module: orders
+roles: [sales]
+entry_routes: [/orders]
+fixtures: [customer_test, product_test]
+requirements:
+  - id: AC-01
+    title: Tao don hang hop le
+    preconditions: [customer_test_exists, product_test_in_stock]
+    steps: [open_create_order, choose_customer_test, add_product_test, submit_order]
+    oracle_ref: ORDER-001.oracle@1
+    priority: high
+    cleanup: reset_test_fixture
+  - id: AC-02
+    title: Khong cho tao don thieu khach hang
+    preconditions: [sales_logged_in]
+    steps: [open_create_order, submit_without_customer]
+    oracle_ref: ORDER-001.oracle@1
+    priority: high
+impact_hints: [inventory, order_list, permissions]
